@@ -1,0 +1,23 @@
+
+import { ApolloServer } from "@apollo/server";
+import { startStandaloneServer } from "@apollo/server/standalone";
+import { typeDefs } from "./graphql/schema.js";
+import { resolvers } from "./graphql/resolvers.js";
+
+const server = new ApolloServer({
+  typeDefs,
+  resolvers,
+});
+
+const startServer = async () => {
+  const { url } = await startStandaloneServer(server, {
+    listen: { port: 4000 },
+  });
+
+  console.log(`GraphQL server ready at ${url}`);
+};
+
+startServer().catch((error) => {
+  console.error("Failed to start GraphQL server:", error);
+  process.exit(1);
+});

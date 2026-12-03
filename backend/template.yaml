@@ -1,0 +1,28 @@
+
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: DevOps Assessment - GraphQL Lambda API
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Timeout: 30
+    MemorySize: 512
+
+Resources:
+  GraphQLFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: dist/handlers/graphql.graphqlHandler
+      Events:
+        GraphQLApi:
+          Type: HttpApi
+          Properties:
+            Path: /graphql
+            Method: ANY
+
+Outputs:
+  GraphQLApiUrl:
+    Description: GraphQL API endpoint
+    Value: !Sub "https://${ServerlessHttpApi}.execute-api.${AWS::Region}.amazonaws.com/graphql"
