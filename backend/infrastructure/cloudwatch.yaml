@@ -1,0 +1,72 @@
+
+AWSTemplateFormatVersion: '2010-09-09'
+Description: CloudWatch monitoring for DevOps Assessment ECS Fargate
+
+Parameters:
+  ECSClusterName:
+    Type: String
+    Default: devops-assessment-cluster
+
+  ECSServiceName:
+    Type: String
+    Default: devops-assessment-service
+
+Resources:
+
+  # Application Log Group
+  BackendLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /ecs/devops-assessment
+      RetentionInDays: 14
+
+  # ECS CPU Alarm
+  ECSCPUAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: devops-assessment-high-cpu
+      AlarmDescription: ECS CPU utilization is above 80 percent
+      Namespace: AWS/ECS
+      MetricName: CPUUtilization
+      Dimensions:
+        - Name: ClusterName
+          Value: !Ref ECSClusterName
+        - Name: ServiceName
+          Value: !Ref ECSServiceName
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 2
+      Threshold: 80
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  # ECS Memory Alarm
+  ECSMemoryAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: devops-assessment-high-memory
+      AlarmDescription: ECS memory utilization is above 80 percent
+      Namespace: AWS/ECS
+      MetricName: MemoryUtilization
+      Dimensions:
+        - Name: ClusterName
+          Value: !Ref ECSClusterName
+        - Name: ServiceName
+          Value: !Ref ECSServiceName
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 2
+      Threshold: 80
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+Outputs:
+  BackendLogGroupName:
+    Description: CloudWatch log group
+    Value: !Ref BackendLogGroup
+
+  CPUAlarmName:
+    Value: !Ref ECSCPUAlarm
+
+  MemoryAlarmName:
+    Value: !Ref ECSMemoryAlarm
